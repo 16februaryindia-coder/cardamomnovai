@@ -2118,6 +2118,13 @@ padding:20px;">
    const prompt = input.value.trim();
 
    if (!prompt) return;
+     const localAnswer = window.CardamomLocal?.answer(prompt);
+
+if (localAnswer !== null && localAnswer !== undefined) {
+  output.textContent += "\n\nCardamom AI: " + localAnswer;
+  status.textContent = "Offline response received.";
+  return;
+}
 
    const {data:sessionData,error:sessionError} =
     await client.auth.getSession();
@@ -2275,4 +2282,5 @@ async function sendCardamomMessage() {
 </script>
 
 </body>
+   <script src="local-intelligence.js"></script>
 </html>
