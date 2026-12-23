@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071711">
+<title>Cardamom AI — Your Intelligent Workspace</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+/* ==============================
+   CARDAMOM AI2 — MAIN CHAT UI
+================================ */
+
+.cardamom-new {
+  min-height:100vh;
+  background:#fff;
+  color:#292929;
+  font-family:Arial,sans-serif;
+  display:flex;
+  flex-direction:column;
+  padding:15px;
+  box-sizing:border-box;
+  position:relative;
+}
+
+.cardamom-top {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  padding:13px;
+  border-bottom:1px solid #eee;
+}
+
+.cardamom-menu-btn {
+  position:absolute;
+  left:0;
+  border:0;
+  background:none;
+  font-size:25px;
+  cursor:pointer;
+  color:#292929;
+}
+
+.cardamom-brand {
+  font-weight:700;
+  font-size:19px;
+}
+
+.cardamom-model {
+  text-align:center;
+  border:0;
+  background:white;
+  color:#292929;
+  font-weight:600;
+  font-size:15px;
+  margin:12px auto 0;
+  padding:8px 15px;
+}
+
+.cardamom-greeting {
+  flex:1;
+  min-height:260px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+.cardamom-symbol {
+  font-size:45px;
+  color:#c87958;
+}
+
+.cardamom-greeting h1 {
+  font-family:Georgia,serif;
+  font-size:30px;
+  font-weight:500;
+  letter-spacing:normal;
+  margin:15px 0;
+}
+
+.cardamom-chat-area {
+  width:100%;
+  max-width:760px;
+  margin:0 auto 12px;
+  position:relative;
+}
+
+.cardamom-response {
+  white-space:pre-wrap;
+  line-height:1.6;
+  padding:10px;
+  color:#292929;
+  overflow-wrap:anywhere;
+}
+
+.cardamom-input-box {
+  border:1px solid #ddd;
+  border-radius:20px;
+  padding:14px;
+  background:#fff;
+}
+
+.cardamom-input-box textarea {
+  width:100%;
+  min-height:55px;
+  border:0;
+  outline:0;
+  resize:vertical;
+  font-size:16px;
+  color:#292929;
+  background:#fff;
+  padding:5px;
+  box-shadow:none;
+}
+
+.cardamom-input-box textarea:focus {
+  border:0;
+  outline:0;
+}
+
+.cardamom-input-bottom {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.cardamom-action {
+  border:0;
+  background:#f4f4f4;
+  color:#292929;
+  border-radius:50%;
+  padding:10px 14px;
+  font-size:22px;
+  cursor:pointer;
+}
+
+.cardamom-send {
+  background:#292929;
+  color:white;
+  border:0;
+  border-radius:50%;
+  width:43px;
+  height:43px;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.cardamom-popup {
+  display:none;
+  position:absolute;
+  bottom:75px;
+  left:10px;
+  background:white;
+  border:1px solid #ddd;
+  border-radius:14px;
+  padding:8px;
+  box-shadow:0 5px 25px #0002;
+  z-index:100;
+  width:220px;
+}
+
+.cardamom-popup button,
+.cardamom-history button {
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:12px;
+  border:0;
+  background:white;
+  color:#292929;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.cardamom-popup button:hover,
+.cardamom-history button:hover {
+  background:#f3f3f3;
+}
+
+.cardamom-history {
+  display:none;
+  position:fixed;
+  z-index:999;
+  inset:0 auto 0 0;
+  width:min(290px,85vw);
+  background:white;
+  color:#292929;
+  box-shadow:5px 0 25px #0002;
+  padding:18px;
+  overflow:auto;
+}
+
+.cardamom-history h3 {
+  margin-top:35px;
+}
+
+.cardamom-footer {
+  text-align:center;
+  font-size:11px;
+  color:#999;
+  padding:10px;
+}
+
+@media(min-width:700px) {
+  .cardamom-new {padding:25px 45px;}
+  .cardamom-greeting h1 {font-size:38px;}
+}
+
+/* ==============================
+   DASHBOARD THEME
+================================ */
+
+:root {
+ --bg:#071711;
+ --sidebar:#0b2017;
+ --panel:#10291e;
+ --panel2:#173a29;
+ --green:#32dfa0;
+ --mint:#b5ffdc;
+ --white:#f3fff8;
+ --muted:#92aa9d;
+ --border:#244735;
+ --red:#ff7777;
+}
+
+* {
+ box-sizing:border-box;
+}
+
+body {
+ margin:0;
+ background:var(--bg);
+ color:var(--white);
+ font-family:Inter,Arial,sans-serif;
+}
+
+button,input,textarea,select {
+ font:inherit;
+}
+
+button {
+ cursor:pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+ outline:2px solid var(--green);
+ outline-offset:2px;
+}
+
+.app {
+ min-height:100vh;
+}
+
+.sidebar {
+ position:fixed;
+ left:0;
+ top:0;
+ bottom:0;
+ width:255px;
+ background:var(--sidebar);
+ border-right:1px solid var(--border);
+ padding:22px 14px;
+ overflow-y:auto;
+ z-index:10;
+ transition:transform .25s ease;
+}
+
+.logo {
+ font-size:24px;
+ font-weight:900;
+ padding:8px 10px 25px;
+}
+
+.logo span {
+ color:var(--green);
+}
+
+.side-label {
+ color:#719887;
+ font-size:10px;
+ letter-spacing:1.6px;
+ padding:16px 11px 7px;
+ font-weight:bold;
+}
+
+.nav {
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ border:0;
+ background:transparent;
+ color:var(--muted);
+ padding:11px 12px;
+ border-radius:9px;
+ text-align:left;
+ margin:3px 0;
+ font-size:13px;
+}
+
+.nav:hover,
+.nav.active {
+ background:var(--panel2);
+ color:var(--green);
+}
+
+.nav-icon {
+ font-size:17px;
+ width:23px;
+ text-align:center;
+}
+
+.main {
+ margin-left:255px;
+ min-height:100vh;
+}
+
+.topbar {
+ height:70px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 32px;
+ border-bottom:1px solid var(--border);
+ background:#071711ee;
+ position:sticky;
+ top:0;
+ z-index:5;
+ backdrop-filter:blur(12px);
+}
+
+.top-left {
+ display:flex;
+ align-items:center;
+ gap:13px;
+}
+
+.top-title {
+ font-size:14px;
+ font-weight:700;
+}
+
+.top-sub {
+ font-size:11px;
+ color:var(--muted);
+}
+
+.top-right {
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.avatar {
+ width:35px;
+ height:35px;
+ border-radius:50%;
+ background:var(--panel2);
+ display:grid;
+ place-items:center;
+ color:var(--green);
+ font-weight:bold;
+}
+
+.menu-btn {
+ display:none;
+ background:none;
+ border:0;
+ color:white;
+ font-size:23px;
+}
+
+.content {
+ max-width:1200px;
+ margin:auto;
+ padding:35px 32px 65px;
+}
+
+.page {
+ display:none;
+}
+
+.page.active {
+ display:block;
+}
+
+.page h1 {
+ font-size:35px;
+ letter-spacing:-1.5px;
+ margin:0;
+}
+
+.page h2 {
+ font-size:22px;
+ margin:0;
+}
+
+.page h3 {
+ font-size:16px;
+ margin:0;
+}
+
+.page p {
+ line-height:1.6;
+}
+
+.muted {
+ color:var(--muted);
+ font-size:13px;
+}
+
+.gradient {
+ background:linear-gradient(90deg,#32dfa0,#a9f8d1);
+ color:transparent;
+ background-clip:text;
+}
+
+.hero {
+ padding:38px;
+ border:1px solid #286047;
+ border-radius:18px;
+ margin-top:25px;
+ background:
+ radial-gradient(ellipse at 90% 0%,#228a5045,transparent 55%),
+ linear-gradient(125deg,#123623,#0a2016);
+}
+
+.hero h2 {
+ font-size:31px;
+ max-width:600px;
+ line-height:1.3;
+}
+
+.hero p {
+ color:var(--muted);
+ font-size:14px;
+ max-width:550px;
+}
+
+.btn {
+ background:var(--green);
+ color:#062016;
+ border:0;
+ padding:11px 17px;
+ border-radius:8px;
+ font-weight:750;
+}
+
+.btn:hover {
+ filter:brightness(1.12);
+}
+
+.secondary {
+ background:var(--panel2);
+ color:var(--white);
+ border:1px solid var(--border);
+}
+
+.small-btn {
+ padding:7px 10px;
+ font-size:12px;
+}
+
+.section-head {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-top:36px;
+ margin-bottom:14px;
+ gap:10px;
+}
+
+.grid {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:14px;
+}
+
+.tool {
+ background:var(--panel);
+ border:1px solid var(--border);
+ padding:20px;
+ border-radius:13px;
+ cursor:pointer;
+ min-height:135px;
+ transition:.2s;
+}
+
+.tool:hover {
+ border-color:var(--green);
+ transform:translateY(-3px);
+}
+
+.tool-icon {
+ font-size:25px;
+ margin-bottom:12px;
+}
+
+.tool h3 {
+ font-size:14px;
+}
+
+.tool p {
+ font-size:12px;
+ color:var(--muted);
+ margin:7px 0 0;
+}
+
+.card {
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:13px;
+ padding:23px;
+ margin-top:15px;
+}
+
+.card-head {
+ display:flex;
+ justify-content:space-between;
+ gap:12px;
+ align-items:center;
+}
+
+.badge {
+ display:inline-block;
+ background:#173d2b;
+ color:var(--mint);
+ padding:5px 10px;
+ border-radius:20px;
+ font-size:10px;
+}
+
+.card label {
+ display:block;
+ font-size:12px;
+ font-weight:700;
+ margin:16px 0 7px;
+}
+
+.card input,
+.card textarea,
+.card select {
+ width:100%;
+ background:#081c13;
+ color:white;
+ border:1px solid var(--border);
+ border-radius:8px;
+ padding:12px;
+ outline:none;
+}
+
+.card textarea {
+ min-height:135px;
+ resize:vertical;
+}
+
+.card input:focus,
+.card textarea:focus,
+.card select:focus {
+ border-color:var(--green);
+}
+
+.actions {
+ display:flex;
+ gap:9px;
+ flex-wrap:wrap;
+ margin-top:14px;
+}
+
+.output {
+ background:#081c13;
+ border:1px solid var(--border);
+ border-radius:9px;
+ padding:15px;
+ margin-top:15px;
+ min-height:55px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.6;
+ font-size:13px;
+}
+
+.stats {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:14px;
+}
+
+.stat {
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:20px;
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+
+.stat strong {
+ color:var(--green);
+ font-size:27px;
+}
+
+.stat span {
+ color:var(--muted);
+ font-size:12px;
+}
+
+.item {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ padding:14px 0;
+ border-bottom:1px solid var(--border);
+}
+
+.item:last-child {
+ border-bottom:0;
+}
+
+.item strong,
+.item small {
+ display:block;
+ overflow-wrap:anywhere;
+}
+
+.item small {
+ color:var(--muted);
+ font-size:11px;
+ margin-top:5px;
+}
+
+.notice {
+ background:#173a29;
+ color:var(--mint);
+ border:1px solid var(--border);
+ border-radius:8px;
+ padding:12px;
+ margin-top:15px;
+ font-size:12px;
+ line-height:1.5;
+}
+
+.upload {
+ border:1px dashed var(--border);
+ border-radius:10px;
+ padding:18px;
+ margin-top:20px;
+}
+
+.file-preview {
+ display:block;
+ max-width:100%;
+ max-height:320px;
+ margin-top:15px;
+ border-radius:8px;
+}
+
+.hidden {
+ display:none !important;
+}
+
+.footer {
+ text-align:center;
+ color:var(--muted);
+ font-size:11px;
+ padding:20px;
+ border-top:1px solid var(--border);
+}
+
+.empty {
+ color:var(--muted);
+ padding:15px 0;
+ font-size:13px;
+}
+
+#ca-auth-gate input {
+ background:#fff;
+ color:#222;
+ border:1px solid #ccc;
+ border-radius:8px;
+}
+
+#ca-auth-gate button {
+ border:0;
+ border-radius:8px;
+ cursor:pointer;
+}
+
+#ca-auth-submit {
+ background:#32dfa0;
+ color:#062016;
+ font-weight:bold;
+}
+
+#ca-auth-toggle,
+#ca-google-login {
+ background:#173a29;
+ color:white;
+}
+
+@media(max-width:900px) {
+ .grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+
+@media(max-width:700px) {
+ .sidebar {
+  transform:translateX(-100%);
+ }
+ .sidebar.open {
+  transform:translateX(0);
+ }
+ .main {
+  margin-left:0;
+ }
+ .menu-btn {
+  display:block;
+ }
+ .topbar {
+  padding:0 15px;
+ }
+ .content {
+  padding:25px 15px 45px;
+ }
+ .hero {
+  padding:23px;
+ }
+ .hero h2 {
+  font-size:25px;
+ }
+ .page h1 {
+  font-size:29px;
+ }
+ .grid {
+  grid-template-columns:1fr;
+ }
+ .stats {
+  grid-template-columns:1fr;
+ }
+ .card {
+  padding:17px;
+ }
+ .top-right .muted {
+  display:none;
+ }
+}
+
+</style>
+</head>
+<body>
+
+<!-- PRIMARY CARDAMOM AI2 CHAT INTERFACE -->
+<div class="cardamom-new">
+
+  <header class="cardamom-top">
+    <button class="cardamom-menu-btn"
+      onclick="toggleCardamomHistory()">☰</button>
+    <span class="cardamom-brand">CARDAMOM AI2</span>
+  </header>
+
+  <button class="cardamom-model"
+    onclick="alert('More AI models can be connected here.')">
+    Cardamom AI2 ▾
+  </button>
+
+  <section class="cardamom-greeting">
+    <div class="cardamom-symbol">✳</div>
+    <h1>How can I help you today?</h1>
+  </section>
+
+  <section class="cardamom-chat-area">
+    <div id="cardamom-chat-output"
+      class="cardamom-response" aria-live="polite"></div>
+
+    <div class="cardamom-input-box">
+      <textarea id="cardamom-chat-input"
+        placeholder="Chat with Cardamom..."></textarea>
+
+      <div class="cardamom-input-bottom">
+        <button class="cardamom-action"
+          onclick="toggleCardamomPlus()">＋</button>
+
+        <button class="cardamom-send"
+          aria-label="Send message"
+          onclick="submitRequest(
+            'cardamom-chat-input',
+            'cardamom-chat-output',
+            'Chat'
+          )">↑</button>
+      </div>
+    </div>
+
+    <div id="cardamom-plus-menu" class="cardamom-popup">
+      <button onclick="document.getElementById('cardamom-file').click()">
+        🖼 Attach screenshot / image
+      </button>
+      <button onclick="document.getElementById('cardamom-file').click()">
+        📄 Attach document
+      </button>
+      <button onclick="document.getElementById('cardamom-camera').click()">
+        📷 Take a photo
+      </button>
+      <button onclick="newCardamomProject()">
+        📁 Make a new project
+      </button>
+      <button onclick="document.getElementById('cardamom-file').click()">
+        📎 Attach other files
+      </button>
+    </div>
+
+    <input hidden type="file" id="cardamom-file"
+      accept="image/*,.pdf,.txt,.doc,.docx"
+      onchange="cardamomFileSelected(this)">
+
+    <input hidden type="file" id="cardamom-camera"
+      accept="image/*" capture="environment"
+      onchange="cardamomFileSelected(this)">
+
+    <div id="cardamom-file-name"></div>
+  </section>
+
+  <footer class="cardamom-footer">
+    CARDAMOM AI · Your AI Assistant
+  </footer>
+</div>
+
+<div id="cardamom-history" class="cardamom-history">
+  <button onclick="toggleCardamomHistory()">✕ Close</button>
+  <h3>Cardamom</h3>
+  <button onclick="newCardamomProject()">＋ New chat</button>
+  <h3>Recent chats</h3>
+  <div id="cardamom-history-list">
+    Your recent conversations will appear here.
+  </div>
+  <h3>Projects</h3>
+  <button onclick="newCardamomProject()">＋ New project</button>
+  <h3>Settings</h3>
+  <button onclick="alert('Settings coming next.')">⚙ Settings</button>
+</div>
+<!-- MAIN CARDAMOM DASHBOARD -->
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+ <div class="logo">CARDAMOM<span> AI.</span></div>
+
+ <div class="side-label">WORKSPACE</div>
+ <button class="nav active" data-page="home">⌂ &nbsp; Overview</button>
+ <button class="nav" data-page="assistant">✧ &nbsp; AI Assistant</button>
+ <button class="nav" data-page="projects">▱ &nbsp; My Projects</button>
+ <button class="nav" data-page="history">◷ &nbsp; Activity History</button>
+
+ <div class="side-label">CREATOR STUDIO</div>
+ <button class="nav" data-page="social">◎ &nbsp; Social Media Studio</button>
+ <button class="nav" data-page="image">▧ &nbsp; Image Studio</button>
+ <button class="nav" data-page="video">▶ &nbsp; Video Studio</button>
+ <button class="nav" data-page="design">◈ &nbsp; Graphic Design</button>
+ <button class="nav" data-page="audio">♫ &nbsp; Voice & Audio</button>
+
+ <div class="side-label">PROFESSIONAL STUDIO</div>
+ <button class="nav" data-page="writing">✎ &nbsp; Writing Assistant</button>
+ <button class="nav" data-page="documents">▤ &nbsp; Documents & PDF</button>
+ <button class="nav" data-page="resume">▧ &nbsp; Resume & Career</button>
+ <button class="nav" data-page="presentation">▥ &nbsp; Presentations</button>
+ <button class="nav" data-page="meetings">◷ &nbsp; Meeting Assistant</button>
+ <button class="nav" data-page="data">▦ &nbsp; Data Analysis</button>
+
+ <div class="side-label">BUSINESS STUDIO</div>
+ <button class="nav" data-page="business">◫ &nbsp; Business Assistant</button>
+ <button class="nav" data-page="marketing">↗ &nbsp; Marketing</button>
+ <button class="nav" data-page="customers">♙ &nbsp; Customer Manager</button>
+ <button class="nav" data-page="finance">₹ &nbsp; Finance & Reports</button>
+ <button class="nav" data-page="tasks">☑ &nbsp; Task Manager</button>
+
+ <div class="side-label">ACCOUNT</div>
+ <button class="nav" data-page="settings">⚙ &nbsp; Settings</button>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+ <div class="top-left">
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <div>
+   <div class="top-title" id="pageTitle">Overview</div>
+   <div class="top-sub">Your intelligent workspace</div>
+  </div>
+ </div>
+
+ <div class="top-right">
+  <span class="muted">Cardamom AI</span>
+  <div class="avatar">C</div>
+ </div>
+</header>
+
+<div class="content">
+
+<!-- HOME -->
+<section class="page active" id="home">
+ <h1>Welcome to your <span class="gradient">AI Universe.</span></h1>
+ <p class="muted">Create, accomplish, organize and grow with one intelligent workspace.</p>
+
+ <div class="hero">
+  <span class="badge">YOUR ALL-IN-ONE AI PLATFORM</span>
+  <h2 style="margin-top:15px">One platform. Thousands of possibilities.</h2>
+  <p>From content creation to professional productivity and business management, bring your work together with Cardamom AI.</p>
+  <button class="btn" onclick="showPage('assistant')">EXPLORE CARDAMOM AI BELOW→</button>
+ </div>
+
+ <div class="section-head"><h2>Creator Studio</h2></div>
+ <div class="grid">
+  <div class="tool" onclick="showPage('social')"><div class="tool-icon">◎</div><h3>Social Media</h3><p>Captions, hashtags, ideas and calendars.</p></div>
+  <div class="tool" onclick="showPage('image')"><div class="tool-icon">▧</div><h3>Image Studio</h3><p>Image generation and editing requests.</p></div>
+  <div class="tool" onclick="showPage('video')"><div class="tool-icon">▶</div><h3>Video Studio</h3><p>Scripts, concepts and video workflows.</p></div>
+  <div class="tool" onclick="showPage('design')"><div class="tool-icon">◈</div><h3>Graphic Design</h3><p>Posters, banners and brand concepts.</p></div>
+  <div class="tool" onclick="showPage('audio')"><div class="tool-icon">♫</div><h3>Voice & Audio</h3><p>Voiceovers, podcasts and transcripts.</p></div>
+  <div class="tool" onclick="showPage('writing')"><div class="tool-icon">✎</div><h3>Writing</h3><p>Articles, stories and professional writing.</p></div>
+ </div>
+
+ <div class="section-head"><h2>Professional Studio</h2></div>
+ <div class="grid">
+  <div class="tool" onclick="showPage('documents')"><div class="tool-icon">▤</div><h3>Documents & PDF</h3><p>Organize and prepare documents.</p></div>
+  <div class="tool" onclick="showPage('resume')"><div class="tool-icon">▧</div><h3>Career Assistant</h3><p>CVs, resumes and interview preparation.</p></div>
+  <div class="tool" onclick="showPage('presentation')"><div class="tool-icon">▥</div><h3>Presentations</h3><p>Presentation outlines and slides.</p></div>
+  <div class="tool" onclick="showPage('meetings')"><div class="tool-icon">◷</div><h3>Meeting Assistant</h3><p>Agendas, notes and action items.</p></div>
+  <div class="tool" onclick="showPage('data')"><div class="tool-icon">▦</div><h3>Data Analysis</h3><p>Organize and analyze information.</p></div>
+  <div class="tool" onclick="showPage('tasks')"><div class="tool-icon">☑</div><h3>Task Manager</h3><p>Plan your everyday work.</p></div>
+ </div>
+
+ <div class="section-head"><h2>Business Studio</h2></div>
+ <div class="grid">
+  <div class="tool" onclick="showPage('business')"><div class="tool-icon">◫</div><h3>Business Assistant</h3><p>Plans, operations and strategy.</p></div>
+  <div class="tool" onclick="showPage('marketing')"><div class="tool-icon">↗</div><h3>Marketing</h3><p>Campaigns, advertisements and growth.</p></div>
+  <div class="tool" onclick="showPage('customers')"><div class="tool-icon">♙</div><h3>Customers</h3><p>Organize customer records.</p></div>
+  <div class="tool" onclick="showPage('finance')"><div class="tool-icon">₹</div><h3>Finance & Reports</h3><p>Business calculations and reporting.</p></div>
+  <div class="tool" onclick="showPage('projects')"><div class="tool-icon">▱</div><h3>Projects</h3><p>Keep your work organized.</p></div>
+  <div class="tool" onclick="showPage('assistant')"><div class="tool-icon">✧</div><h3>AI Assistant</h3><p>Your common AI workspace.</p></div>
+ </div>
+
+ <div class="section-head"><h2>Your activity</h2></div>
+ <div class="stats">
+  <div class="stat"><strong id="projectNumber">0</strong><span>Projects saved</span></div>
+  <div class="stat"><strong id="taskNumber">0</strong><span>Tasks created</span></div>
+  <div class="stat"><strong id="activityNumber">0</strong><span>Activities</span></div>
+ </div>
+</section>
+
+<!-- GENERAL AI WORKSPACE -->
+<section class="page" id="assistant">
+ <h1>AI <span class="gradient">Assistant</span></h1>
+ <p class="muted">Your central place for questions, planning and ideas.</p>
+ <div class="card">
+  <h3>What can I help you accomplish?</h3>
+  <textarea id="assistantPrompt" placeholder="Ask a question or describe what you need help with..."></textarea>
+  <label>Category</label>
+  <select id="assistantCategory">
+   <option>General assistance</option>
+   <option>Content creation</option>
+   <option>Professional work</option>
+   <option>Business management</option>
+   <option>Research and learning</option>
+  </select>
+  <div class="actions">
+   <button class="btn" onclick="submitRequest('assistantPrompt','assistantOutput','AI Assistant')">Prepare request</button>
+   <button class="btn secondary" onclick="clearField('assistantPrompt','assistantOutput')">Clear</button>
+  </div>
+  <div class="output" id="assistantOutput">Your AI service connection will provide responses here.</div>
+ </div>
+</section>
+
+<!-- CREATOR TOOLS -->
+<section class="page" id="social">
+ <h1>Social Media <span class="gradient">Studio</span></h1>
+ <p class="muted">Prepare your next social media campaign.</p>
+ <div class="card">
+  <label>Platform</label>
+  <select id="socialPlatform"><option>Instagram</option><option>YouTube</option><option>Facebook</option><option>LinkedIn</option><option>X</option><option>Other</option></select>
+  <label>Content type</label>
+  <select id="socialType"><option>Post caption</option><option>Reel idea</option><option>Video title</option><option>Hashtags</option><option>Content calendar</option><option>Campaign plan</option></select>
+  <label>Describe your content idea</label>
+  <textarea id="socialPrompt" placeholder="Describe your topic, audience and objective..."></textarea>
+  <button class="btn" onclick="creatorRequest('socialPrompt','socialOutput','Social Media')">Prepare content request</button>
+  <div class="output" id="socialOutput">Your generated content will appear here after AI integration.</div>
+ </div>
+</section>
+
+<section class="page" id="image">
+ <h1>Image <span class="gradient">Studio</span></h1>
+ <p class="muted">Prepare image-generation and image-editing requests.</p>
+ <div class="card">
+  <label>Describe the image you want</label>
+  <textarea id="imagePrompt" placeholder="Describe subject, style, colors, composition and intended use..."></textarea>
+  <label>Image type</label>
+  <select id="imageType"><option>Social media graphic</option><option>Photorealistic image</option><option>Illustration</option><option>Product image</option><option>Poster</option><option>Logo concept</option></select>
+  <button class="btn" onclick="creatorRequest('imagePrompt','imageOutput','Image Generation')">Prepare image request</button>
+  <div class="output" id="imageOutput">An image-generation provider can be connected here.</div>
+  <div class="upload">
+   <strong>Upload an image to preview</strong>
+   <p class="muted">Choose an image from your device.</p>
+   <input type="file" accept="image/*" onchange="previewFile(this,'imagePreview')">
+   <img id="imagePreview" class="file-preview hidden">
+  </div>
+ </div>
+</section>
+
+<section class="page" id="video">
+ <h1>Video <span class="gradient">Studio</span></h1>
+ <p class="muted">Plan videos, scripts, scenes and creative workflows.</p>
+ <div class="card">
+  <label>Video idea</label>
+  <textarea id="videoPrompt" placeholder="Describe the video you want to create..."></textarea>
+  <label>Video format</label>
+  <select id="videoType"><option>YouTube video</option><option>Short video</option><option>Instagram Reel</option><option>Advertisement</option><option>Educational video</option><option>Explainer</option></select>
+  <button class="btn" onclick="creatorRequest('videoPrompt','videoOutput','Video Creation')">Prepare video request</button>
+  <div class="output" id="videoOutput">Video generation requires a connected video AI service.</div>
+  <div class="upload">
+   <strong>Upload a video for your workspace</strong>
+   <input type="file" accept="video/*" onchange="previewFile(this,'videoPreview')">
+   <video id="videoPreview" class="file-preview hidden" controls></video>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="design">
+ <h1>Graphic <span class="gradient">Design</span></h1>
+ <p class="muted">Prepare creative design briefs.</p>
+ <div class="card">
+  <label>Design type</label>
+  <select id="designType"><option>Poster</option><option>Logo concept</option><option>Banner</option><option>Advertisement</option><option>Business card</option><option>Social media graphic</option><option>Brand identity</option></select>
+  <label>Design description</label>
+  <textarea id="designPrompt" placeholder="Describe the design, colors, text and style..."></textarea>
+  <button class="btn" onclick="creatorRequest('designPrompt','designOutput','Graphic Design')">Prepare design request</button>
+  <div class="output" id="designOutput">Connect an image-generation service for actual design generation.</div>
+ </div>
+</section>
+
+<section class="page" id="audio">
+ <h1>Voice & <span class="gradient">Audio</span></h1>
+ <p class="muted">Organize audio, voiceover and podcast workflows.</p>
+ <div class="card">
+  <label>Audio task</label>
+  <select id="audioType"><option>Voiceover script</option><option>Podcast outline</option><option>Transcription</option><option>Audio summary</option><option>Speech preparation</option></select>
+  <label>Describe your requirements</label>
+  <textarea id="audioPrompt" placeholder="Describe your audio project..."></textarea>
+  <button class="btn" onclick="creatorRequest('audioPrompt','audioOutput','Voice and Audio')">Prepare audio request</button>
+  <div class="output" id="audioOutput">Audio processing and voice generation require a connected service.</div>
+  <div class="upload">
+   <strong>Upload audio</strong>
+   <input type="file" accept="audio/*" onchange="previewFile(this,'audioPreview')">
+   <audio id="audioPreview" controls class="hidden" style="width:100%;margin-top:15px"></audio>
+  </div>
+ </div>
+</section>
+
+<!-- PROFESSIONAL TOOLS -->
+<section class="page" id="writing">
+ <h1>Writing <span class="gradient">Assistant</span></h1>
+ <p class="muted">Prepare professional and creative writing requests.</p>
+ <div class="card">
+  <label>Writing type</label>
+  <select id="writingType"><option>Email</option><option>Article</option><option>Report</option><option>Story</option><option>Proposal</option><option>Professional message</option><option>Rewrite and improve</option></select>
+  <label>Requirements</label>
+  <textarea id="writingPrompt" placeholder="Explain what you want written and include relevant details..."></textarea>
+  <button class="btn" onclick="creatorRequest('writingPrompt','writingOutput','Writing')">Prepare writing request</button>
+  <div class="output" id="writingOutput">Connect an AI language model to generate your writing.</div>
+ </div>
+</section>
+
+<section class="page" id="documents">
+ <h1>Documents & <span class="gradient">PDF</span></h1>
+ <p class="muted">Organize document-related tasks.</p>
+ <div class="card">
+  <label>Document task</label>
+  <select id="documentType"><option>Summarize document</option><option>Explain document</option><option>Extract key information</option><option>Prepare a report</option><option>Organize document</option></select>
+  <label>Instructions</label>
+  <textarea id="documentPrompt" placeholder="Describe the document task..."></textarea>
+  <button class="btn" onclick="creatorRequest('documentPrompt','documentOutput','Document Assistant')">Prepare request</button>
+  <div class="output" id="documentOutput">Document analysis can be connected through a backend file-processing service.</div>
+  <div class="upload">
+   <strong>Select a document</strong>
+   <p class="muted">PDF, Word and text files.</p>
+   <input type="file" accept=".pdf,.doc,.docx,.txt">
+   <div class="notice">File selection is available. Document reading and analysis require backend processing.</div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="resume">
+ <h1>Career <span class="gradient">Assistant</span></h1>
+ <p class="muted">Organize your career-development work.</p>
+ <div class="card">
+  <label>Career task</label>
+  <select id="resumeType"><option>Resume preparation</option><option>CV improvement</option><option>Cover letter</option><option>Interview preparation</option><option>Job application</option><option>Professional profile</option></select>
+  <label>Experience and requirements</label>
+  <textarea id="resumePrompt" placeholder="Describe your education, experience and career goals..."></textarea>
+  <button class="btn" onclick="creatorRequest('resumePrompt','resumeOutput','Career Assistant')">Prepare career request</button>
+  <div class="output" id="resumeOutput">Your career assistant will be powered by an AI service.</div>
+ </div>
+</section>
+
+<section class="page" id="presentation">
+ <h1>Presentation <span class="gradient">Studio</span></h1>
+ <p class="muted">Prepare presentations and slide structures.</p>
+ <div class="card">
+  <label>Presentation topic</label>
+  <input id="presentationTopic" placeholder="Enter presentation topic">
+  <label>Audience and requirements</label>
+  <textarea id="presentationPrompt" placeholder="Describe your audience, purpose and preferred slide count..."></textarea>
+  <button class="btn" onclick="creatorRequest('presentationPrompt','presentationOutput','Presentation','presentationTopic')">Prepare presentation request</button>
+  <div class="output" id="presentationOutput">Presentation generation and downloadable slide creation require integration.</div>
+ </div>
+</section>
+
+<section class="page" id="meetings">
+ <h1>Meeting <span class="gradient">Assistant</span></h1>
+ <p class="muted">Prepare meeting agendas, notes and follow-ups.</p>
+ <div class="card">
+  <label>Meeting task</label>
+  <select id="meetingType"><option>Meeting agenda</option><option>Meeting summary</option><option>Action items</option><option>Follow-up email</option></select>
+  <label>Meeting information</label>
+  <textarea id="meetingPrompt" placeholder="Enter meeting details or notes..."></textarea>
+  <button class="btn" onclick="creatorRequest('meetingPrompt','meetingOutput','Meeting Assistant')">Prepare meeting request</button>
+  <div class="output" id="meetingOutput">Connect AI to process and summarize meeting notes.</div>
+ </div>
+</section>
+
+<section class="page" id="data">
+ <h1>Data <span class="gradient">Analysis</span></h1>
+ <p class="muted">Prepare data questions and analytical tasks.</p>
+ <div class="card">
+  <label>What would you like to analyze?</label>
+  <textarea id="dataPrompt" placeholder="Describe your dataset and the questions you want answered..."></textarea>
+  <button class="btn" onclick="creatorRequest('dataPrompt','dataOutput','Data Analysis')">Prepare analysis request</button>
+  <div class="output" id="dataOutput">Connect a data-analysis backend to process datasets and return results.</div>
+  <div class="upload">
+   <strong>Choose a data file</strong>
+   <input type="file" accept=".csv,.xlsx,.xls">
+  </div>
+ </div>
+</section>
+
+<!-- BUSINESS TOOLS -->
+<section class="page" id="business">
+ <h1>Business <span class="gradient">Assistant</span></h1>
+ <p class="muted">Organize business planning and operational tasks.</p>
+ <div class="card">
+  <label>Business task</label>
+  <select id="businessType"><option>Business plan</option><option>Market research</option><option>Business strategy</option><option>Operations planning</option><option>Competitor analysis</option><option>Growth planning</option></select>
+  <label>Business description</label>
+  <textarea id="businessPrompt" placeholder="Describe your business, goals and requirements..."></textarea>
+  <button class="btn" onclick="creatorRequest('businessPrompt','businessOutput','Business Assistant')">Prepare business request</button>
+  <div class="output" id="businessOutput">Connect AI for business analysis and strategy generation.</div>
+ </div>
+</section>
+
+<section class="page" id="marketing">
+ <h1>Marketing <span class="gradient">Studio</span></h1>
+ <p class="muted">Prepare campaigns and marketing strategies.</p>
+ <div class="card">
+  <label>Marketing objective</label>
+  <select id="marketingType"><option>Campaign strategy</option><option>Advertisement concept</option><option>Target audience research</option><option>Brand positioning</option><option>Product promotion</option><option>Marketing calendar</option></select>
+  <label>Product or business details</label>
+  <textarea id="marketingPrompt" placeholder="Describe your product, audience and marketing goals..."></textarea>
+  <button class="btn" onclick="creatorRequest('marketingPrompt','marketingOutput','Marketing')">Prepare marketing request</button>
+  <div class="output" id="marketingOutput">AI marketing integration will generate campaign materials here.</div>
+ </div>
+</section>
+
+<section class="page" id="customers">
+ <h1>Customer <span class="gradient">Manager</span></h1>
+ <p class="muted">Organize customer records in this browser.</p>
+ <div class="card">
+  <h3>Add customer</h3>
+  <label>Name</label><input id="customerName" placeholder="Customer name">
+  <label>Email</label><input id="customerEmail" type="email" placeholder="Email address">
+  <label>Notes</label><input id="customerNote" placeholder="Customer notes">
+  <button class="btn" onclick="addCustomer()">Add customer</button>
+  <div id="customerList"></div>
+  <div class="notice">These records are stored locally in this browser, not in a secure cloud database.</div>
+ </div>
+</section>
+
+<section class="page" id="finance">
+ <h1>Finance & <span class="gradient">Reports</span></h1>
+ <p class="muted">Simple business calculations and reporting.</p>
+ <div class="card">
+  <label>Income (₹)</label><input id="income" type="number" min="0" placeholder="0">
+  <label>Expenses (₹)</label><input id="expenses" type="number" min="0" placeholder="0">
+  <button class="btn" onclick="calculateFinance()">Calculate summary</button>
+  <div class="output" id="financeOutput">Your calculation will appear here.</div>
+  <div class="notice">This is a basic calculator, not accounting or tax software.</div>
+ </div>
+</section>
+
+<section class="page" id="tasks">
+ <h1>Task <span class="gradient">Manager</span></h1>
+ <p class="muted">Organize your everyday activities.</p>
+ <div class="card">
+  <label>Task name</label>
+  <input id="taskName" placeholder="What needs to be done?">
+  <button class="btn" style="margin-top:12px" onclick="addTask()">Add task</button>
+  <div id="taskList"></div>
+ </div>
+</section>
+
+<!-- PROJECTS AND HISTORY -->
+<section class="page" id="projects">
+ <h1>My <span class="gradient">Projects</span></h1>
+ <p class="muted">Keep your ideas and work organized.</p>
+ <div class="card">
+  <label>Project name</label>
+  <input id="projectName" placeholder="Enter project name">
+  <label>Description</label>
+  <textarea id="projectDescription" placeholder="What is this project about?"></textarea>
+  <button class="btn" onclick="addProject()">Save project</button>
+  <div id="projectList"></div>
+ </div>
+</section>
+
+<section class="page" id="history">
+ <h1>Activity <span class="gradient">History</span></h1>
+ <p class="muted">Review activities saved in this browser.</p>
+ <div class="card">
+  <div id="historyList"></div>
+  <button class="btn secondary small-btn" onclick="clearHistory()">Clear history</button>
+ </div>
+</section>
+
+<section class="page" id="settings">
+ <h1>Platform <span class="gradient">Settings</span></h1>
+ <p class="muted">Manage your local workspace preferences.</p>
+ <div class="card">
+  <h3>Workspace information</h3>
+  <label>Display name</label>
+  <input id="displayName" placeholder="Your name">
+  <button class="btn" style="margin-top:13px" onclick="saveName()">Save name</button>
+  <div class="notice">Google sign-in, secure user accounts, cloud synchronization and subscription management are reserved for the backend integration stage.</div>
+ </div>
+
+ <div class="card">
+  <h3>About Cardamom AI</h3>
+  <p class="muted">An all-in-one AI workspace for creators, professionals and businesses.</p>
+  <p class="muted">Version 3.0 — Frontend foundation</p>
+ </div>
+</section>
+
+</div>
+
+<footer class="footer">CARDAMOM AI · Your Intelligent Workspace · 2026</footer>
+</main>
+</div>
+<!-- PRIMARY CHAT FUNCTIONS -->
+<script>
+function toggleCardamomPlus() {
+  const menu = document.getElementById("cardamom-plus-menu");
+  menu.style.display =
+    menu.style.display === "block" ? "none" : "block";
+}
+
+function toggleCardamomHistory() {
+  const panel = document.getElementById("cardamom-history");
+  panel.style.display =
+    panel.style.display === "block" ? "none" : "block";
+}
+
+function newCardamomProject() {
+  document.getElementById("cardamom-chat-input").value = "";
+  document.getElementById("cardamom-chat-output").textContent = "";
+  document.getElementById("cardamom-file-name").textContent = "";
+  document.getElementById("cardamom-file").value = "";
+  document.getElementById("cardamom-camera").value = "";
+  document.getElementById("cardamom-plus-menu").style.display = "none";
+  document.getElementById("cardamom-history").style.display = "none";
+}
+
+function cardamomFileSelected(input) {
+  if (input.files.length) {
+    document.getElementById("cardamom-file-name").textContent =
+      "Selected: " + input.files[0].name;
+
+    document.getElementById("cardamom-plus-menu").style.display = "none";
+  }
+}
+</script>
+
+<!-- DASHBOARD FUNCTIONS -->
+<script>
+const titles = {
+ home:"Overview",
+ assistant:"AI Assistant",
+ social:"Social Media Studio",
+ image:"Image Studio",
+ video:"Video Studio",
+ design:"Graphic Design",
+ audio:"Voice & Audio",
+ writing:"Writing Assistant",
+ documents:"Documents & PDF",
+ resume:"Career Assistant",
+ presentation:"Presentation Studio",
+ meetings:"Meeting Assistant",
+ data:"Data Analysis",
+ business:"Business Assistant",
+ marketing:"Marketing Studio",
+ customers:"Customer Manager",
+ finance:"Finance & Reports",
+ tasks:"Task Manager",
+ projects:"My Projects",
+ history:"Activity History",
+ settings:"Settings"
+};
+
+const keys = {
+ tasks:"ca_tasks",
+ projects:"ca_projects",
+ customers:"ca_customers",
+ history:"ca_history"
+};
+
+function load(key) {
+ try {
+  return JSON.parse(localStorage.getItem(key) || "[]");
+ } catch (e) {
+  return [];
+ }
+}
+
+function save(key,value) {
+ localStorage.setItem(key,JSON.stringify(value));
+}
+
+function escapeHTML(value) {
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function showPage(id) {
+ document.querySelectorAll(".page").forEach(p =>
+  p.classList.remove("active")
+ );
+
+ document.querySelectorAll(".nav").forEach(n =>
+  n.classList.remove("active")
+ );
+
+ const page = document.getElementById(id);
+ if (!page) return;
+
+ page.classList.add("active");
+
+ document.querySelectorAll(".nav[data-page='"+id+"']").forEach(n =>
+  n.classList.add("active")
+ );
+
+ document.getElementById("pageTitle").textContent =
+  titles[id] || id;
+
+ document.getElementById("sidebar").classList.remove("open");
+}
+
+document.querySelectorAll(".nav").forEach(n => {
+ n.addEventListener("click",() => showPage(n.dataset.page));
+});
+
+function toggleMenu() {
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+function logActivity(text) {
+ const history = load(keys.history);
+
+ history.unshift({
+  text,
+  date:new Date().toLocaleString()
+ });
+
+ save(keys.history,history.slice(0,100));
+ refresh();
+}
+
+/* MAIN AI REQUEST FUNCTION
+   Uses the existing Supabase Edge Function. */
+
+async function submitRequest(inputId,outputId,category) {
+ const input = document.getElementById(inputId);
+ const output = document.getElementById(outputId);
+
+ if (!input || !output) return;
+
+ const value = input.value.trim();
+
+ if (!value) {
+  alert("Please enter your request first.");
+  return;
+ }
+
+ const client = window.cardamomSupabase;
+
+ if (!client) {
+  output.textContent = "Supabase is not loaded.";
+  return;
+ }
+
+ output.textContent = "Cardamom AI is thinking...";
+
+ try {
+  const {data:sessionData,error:sessionError} =
+   await client.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  const session = sessionData.session;
+
+  if (!session) {
+   throw new Error("Please sign in first.");
+  }
+
+  const response = await fetch(
+   "https://aamjkatpvmolhapowbmk.supabase.co/functions/v1/cardamom-ai-engine",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     "apikey":"sb_publishable_8oEiOaAX4CgdVr9KuPbvag_8TKCxqdA",
+     "Authorization":"Bearer " + session.access_token
+    },
+    body:JSON.stringify({prompt:value})
+   }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+   throw new Error(data.error || "AI request failed.");
+  }
+
+  output.textContent = data.result;
+  logActivity("Completed " + category + " request");
+
+ } catch (error) {
+  output.textContent = "AI Error: " + error.message;
+ }
+}
+
+/* CREATOR BRIEF FUNCTION */
+
+function creatorRequest(inputId,outputId,category,extraId) {
+ const input = document.getElementById(inputId);
+ const output = document.getElementById(outputId);
+
+ if (!input || !output) return;
+
+ const value = input.value.trim();
+
+ if (!value) {
+  alert("Please describe what you need.");
+  return;
+ }
+
+ let extra = "";
+
+ if (extraId) {
+  extra = document.getElementById(extraId).value.trim();
+ }
+
+ output.textContent =
+  "CREATIVE BRIEF\n\nTool: " + category +
+  (extra ? "\nTopic: " + extra : "") +
+  "\n\nInstructions:\n" + value +
+  "\n\nStatus: Ready for connection to the appropriate AI service.";
+
+ logActivity("Prepared " + category + " brief");
+}
+
+function clearField(inputId,outputId) {
+ document.getElementById(inputId).value = "";
+ document.getElementById(outputId).textContent = "Cleared.";
+}
+
+function previewFile(input,id) {
+ const file = input.files && input.files[0];
+ if (!file) return;
+
+ const el = document.getElementById(id);
+ const url = URL.createObjectURL(file);
+
+ el.src = url;
+ el.classList.remove("hidden");
+}
+
+/* TASK MANAGER */
+
+function addTask() {
+ const name = document.getElementById("taskName").value.trim();
+
+ if (!name) return alert("Enter a task name.");
+
+ const tasks = load(keys.tasks);
+
+ tasks.push({
+  name,
+  done:false
+ });
+
+ save(keys.tasks,tasks);
+
+ document.getElementById("taskName").value = "";
+
+ logActivity("Added task: " + name);
+ renderTasks();
+}
+
+function renderTasks() {
+ const tasks = load(keys.tasks);
+ const list = document.getElementById("taskList");
+
+ list.replaceChildren();
+
+ tasks.forEach((t,i) => {
+  const item = document.createElement("div");
+  item.className = "item";
+
+  const label = document.createElement("label");
+  label.style.margin = "0";
+
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.checked = t.done;
+  check.style.width = "auto";
+  check.style.marginRight = "10px";
+
+  check.onchange = () => {
+   const all = load(keys.tasks);
+   all[i].done = check.checked;
+   save(keys.tasks,all);
+   renderTasks();
+   refresh();
+  };
+
+  label.append(check,document.createTextNode(t.name));
+
+  const del = document.createElement("button");
+  del.className = "btn secondary small-btn";
+  del.textContent = "Delete";
+
+  del.onclick = () => {
+   const all = load(keys.tasks);
+   all.splice(i,1);
+   save(keys.tasks,all);
+   renderTasks();
+   refresh();
+  };
+
+  item.append(label,del);
+  list.append(item);
+ });
+}
+
+/* PROJECT MANAGER */
+
+function addProject() {
+ const name = document.getElementById("projectName").value.trim();
+ const description =
+  document.getElementById("projectDescription").value.trim();
+
+ if (!name) return alert("Enter a project name.");
+
+ const projects = load(keys.projects);
+
+ projects.push({name,description});
+
+ save(keys.projects,projects);
+
+ document.getElementById("projectName").value = "";
+ document.getElementById("projectDescription").value = "";
+
+ logActivity("Created project: " + name);
+ renderProjects();
+}
+
+function renderProjects() {
+ const list = document.getElementById("projectList");
+
+ list.replaceChildren();
+
+ load(keys.projects).forEach((p,i) => {
+  const item = document.createElement("div");
+  item.className = "item";
+
+  const box = document.createElement("div");
+
+  const strong = document.createElement("strong");
+  strong.textContent = p.name;
+
+  const small = document.createElement("small");
+  small.textContent = p.description;
+
+  box.append(strong,small);
+
+  const del = document.createElement("button");
+  del.className = "btn secondary small-btn";
+  del.textContent = "Delete";
+
+  del.onclick = () => {
+   const all = load(keys.projects);
+   all.splice(i,1);
+   save(keys.projects,all);
+   renderProjects();
+   refresh();
+  };
+
+  item.append(box,del);
+  list.append(item);
+ });
+}
+
+/* CUSTOMER MANAGER */
+
+function addCustomer() {
+ const name = document.getElementById("customerName").value.trim();
+ const email = document.getElementById("customerEmail").value.trim();
+ const note = document.getElementById("customerNote").value.trim();
+
+ if (!name) return alert("Enter customer name.");
+
+ const customers = load(keys.customers);
+
+ customers.push({name,email,note});
+
+ save(keys.customers,customers);
+
+ ["customerName","customerEmail","customerNote"].forEach(id => {
+  document.getElementById(id).value = "";
+ });
+
+ logActivity("Added customer: " + name);
+ renderCustomers();
+}
+
+function renderCustomers() {
+ const list = document.getElementById("customerList");
+
+ list.replaceChildren();
+
+ load(keys.customers).forEach((c,i) => {
+  const item = document.createElement("div");
+  item.className = "item";
+
+  const box = document.createElement("div");
+
+  const strong = document.createElement("strong");
+  strong.textContent = c.name;
+
+  const small = document.createElement("small");
+  small.textContent = c.email + " " + c.note;
+
+  box.append(strong,small);
+
+  const del = document.createElement("button");
+  del.className = "btn secondary small-btn";
+  del.textContent = "Delete";
+
+  del.onclick = () => {
+   const all = load(keys.customers);
+   all.splice(i,1);
+   save(keys.customers,all);
+   renderCustomers();
+   refresh();
+  };
+
+  item.append(box,del);
+  list.append(item);
+ });
+}
+
+/* FINANCE CALCULATOR */
+
+function calculateFinance() {
+ const incomeInput = document.getElementById("income");
+ const expensesInput = document.getElementById("expenses");
+
+ const income = Number(incomeInput.value);
+ const expenses = Number(expensesInput.value);
+
+ if (
+  incomeInput.value === "" ||
+  expensesInput.value === "" ||
+  income < 0 ||
+  expenses < 0 ||
+  !Number.isFinite(income + expenses)
+ ) {
+  alert("Enter valid income and expenses.");
+  return;
+ }
+
+ const result = income - expenses;
+
+ document.getElementById("financeOutput").textContent =
+  "Income: ₹" + income.toLocaleString("en-IN") +
+  "\nExpenses: ₹" + expenses.toLocaleString("en-IN") +
+  "\nBalance: ₹" + result.toLocaleString("en-IN") +
+  "\n\nThis is a simple calculation, not a verified financial report.";
+
+ logActivity("Calculated financial summary");
+}
+
+/* ACTIVITY HISTORY */
+
+function renderHistory() {
+ const list = document.getElementById("historyList");
+
+ list.replaceChildren();
+
+ const history = load(keys.history);
+
+ if (!history.length) {
+  list.textContent = "No activities yet.";
+  list.className = "empty";
+  return;
+ }
+
+ list.className = "";
+
+ history.forEach(h => {
+  const item = document.createElement("div");
+  item.className = "item";
+
+  const a = document.createElement("strong");
+  a.textContent = h.text;
+
+  const b = document.createElement("small");
+  b.textContent = h.date;
+
+  item.append(a,b);
+  list.append(item);
+ });
+}
+
+function clearHistory() {
+ if (confirm("Clear local activity history?")) {
+  save(keys.history,[]);
+  renderHistory();
+  refresh();
+ }
+}
+
+/* SETTINGS */
+
+function saveName() {
+ const name = document.getElementById("displayName").value.trim();
+
+ localStorage.setItem("ca_name",name);
+
+ alert("Display name saved on this device.");
+}
+
+/* DASHBOARD REFRESH */
+
+function refresh() {
+ document.getElementById("projectNumber").textContent =
+  load(keys.projects).length;
+
+ document.getElementById("taskNumber").textContent =
+  load(keys.tasks).length;
+
+ document.getElementById("activityNumber").textContent =
+  load(keys.history).length;
+
+ renderHistory();
+ renderTasks();
+ renderProjects();
+ renderCustomers();
+}
+
+document.getElementById("displayName").value =
+ localStorage.getItem("ca_name") || "";
+
+refresh();
+</script>
+
+<!-- CUSTOMER AUTHENTICATION GATE -->
+<div id="ca-auth-gate" style="
+position:fixed;
+inset:0;
+z-index:99999;
+background:#071711;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:Arial,sans-serif;
+padding:20px;">
+
+ <div style="width:100%;max-width:380px;text-align:center;">
+  <h1>CARDAMOM AI.</h1>
+  <p>Your Intelligent Workspace</p>
+
+  <h2 id="ca-auth-heading">Welcome Back</h2>
+
+  <form id="ca-auth-form">
+   <input id="ca-auth-email"
+    type="email"
+    placeholder="Your email address"
+    required
+    style="box-sizing:border-box;width:100%;padding:14px;margin:8px 0;">
+
+   <input id="ca-auth-password"
+    type="password"
+    placeholder="Password (minimum 6 characters)"
+    minlength="6"
+    required
+    style="box-sizing:border-box;width:100%;padding:14px;margin:8px 0;">
+
+   <button id="ca-auth-submit"
+    type="submit"
+    style="width:100%;padding:14px;margin-top:12px;">
+    Sign In
+   </button>
+  </form>
+
+  <button id="ca-auth-toggle"
+   type="button"
+   style="margin-top:15px;padding:10px;">
+   Create a new account
+  </button>
+
+  <button id="ca-google-login"
+   type="button"
+   style="display:block;width:100%;padding:12px;margin-top:10px;">
+   Continue with Google
+  </button>
+
+  <p id="ca-auth-message" aria-live="polite"></p>
+ </div>
+</div>
+
+<button id="ca-signout"
+ type="button"
+ style="display:none;position:fixed;right:12px;top:12px;z-index:99998;padding:10px;">
+ Sign Out
+</button>
+
+<!-- SUPABASE AUTHENTICATION SCRIPT -->
+<script>
+(() => {
+ const client = window.supabase.createClient(
+  "https://aamjkatpvmolhapowbmk.supabase.co",
+  "sb_publishable_8oEiOaAX4CgdVr9KuPbvag_8TKCxqdA"
+ );
+
+ window.cardamomSupabase = client;
+
+ const gate = document.getElementById("ca-auth-gate");
+ const form = document.getElementById("ca-auth-form");
+ const heading = document.getElementById("ca-auth-heading");
+ const submit = document.getElementById("ca-auth-submit");
+ const toggle = document.getElementById("ca-auth-toggle");
+ const message = document.getElementById("ca-auth-message");
+ const signout = document.getElementById("ca-signout");
+
+ let isSignup = false;
+
+ function showMessage(text) {
+  message.textContent = text;
+ }
+
+ function updateScreen(session) {
+  gate.style.display = session ? "none" : "flex";
+  signout.style.display = session ? "block" : "none";
+ }
+
+ toggle.addEventListener("click",() => {
+  isSignup = !isSignup;
+
+  heading.textContent =
+   isSignup ? "Create Account" : "Welcome Back";
+
+  submit.textContent =
+   isSignup ? "Sign Up" : "Sign In";
+
+  toggle.textContent = isSignup
+   ? "Already have an account? Sign In"
+   : "Create a new account";
+
+  showMessage("");
+ });
+
+ form.addEventListener("submit",async event => {
+  event.preventDefault();
+
+  submit.disabled = true;
+  showMessage("Please wait...");
+
+  const email =
+   document.getElementById("ca-auth-email").value.trim();
+
+  const password =
+   document.getElementById("ca-auth-password").value;
+
+  try {
+   const result = isSignup
+    ? await client.auth.signUp({email,password})
+    : await client.auth.signInWithPassword({email,password});
+
+   if (result.error) throw result.error;
+
+   if (isSignup && !result.data.session) {
+    showMessage(
+     "Account created. Check your email to confirm it, then sign in."
+    );
+   } else {
+    showMessage("Login successful.");
+   }
+
+  } catch (error) {
+   showMessage(error.message || "Authentication failed.");
+
+  } finally {
+   submit.disabled = false;
+  }
+ });
+
+ document.getElementById("ca-google-login")
+  .addEventListener("click",async () => {
+
+   const {error} = await client.auth.signInWithOAuth({
+    provider:"google",
+    options:{
+     redirectTo:window.location.origin + window.location.pathname
+    }
+   });
+
+   if (error) showMessage(error.message);
+  });
+
+ signout.addEventListener("click",async () => {
+  const {error} = await client.auth.signOut();
+
+  if (error) showMessage(error.message);
+ });
+
+ client.auth.getSession().then(({data,error}) => {
+  if (error) {
+   showMessage(error.message);
+   return;
+  }
+
+  updateScreen(data.session);
+ });
+
+ client.auth.onAuthStateChange((_event,session) => {
+  updateScreen(session);
+ });
+})();
+</script>
+
+<!-- ALTERNATIVE LOGIN AND CHAT IMPLEMENTATION
+     Kept separate to avoid duplicate IDs and clients. -->
+<div id="legacy-cardamom-app"
+ style="display:none;background:#071711;color:white;min-height:100vh;padding:25px;font-family:Arial;text-align:center;">
+
+ <h1>CARDAMOM AI</h1>
+ <p>Your Intelligent Workspace</p>
+
+ <div id="legacy-login-screen">
+  <h2>Welcome to Cardamom AI</h2>
+
+  <input id="legacy-login-email"
+   type="email"
+   placeholder="Email address"
+   style="padding:13px;width:90%;max-width:350px;">
+
+  <br><br>
+
+  <input id="legacy-login-password"
+   type="password"
+   placeholder="Password"
+   style="padding:13px;width:90%;max-width:350px;">
+
+  <br><br>
+
+  <button id="legacy-login-button">Sign In</button>
+  <button id="legacy-signup-button">Create Account</button>
+
+  <br><br>
+
+  <button id="legacy-google-button">Continue with Google</button>
+
+  <p id="legacy-login-message"></p>
+ </div>
+
+ <div id="legacy-chat-screen"
+  style="display:none;max-width:700px;margin:auto;">
+
+  <h2>AI Chat</h2>
+
+  <div id="legacy-chat-output"
+   style="background:#10271e;padding:15px;min-height:250px;text-align:left;white-space:pre-wrap;border-radius:12px;margin-bottom:15px;">
+   Hello! I am Cardamom AI. How can I help you today?
+  </div>
+
+  <textarea id="legacy-chat-input"
+   placeholder="Ask Cardamom AI anything..."
+   style="box-sizing:border-box;width:100%;padding:15px;min-height:90px;"></textarea>
+
+  <br><br>
+
+  <button id="legacy-send-button">Send Message</button>
+  <button id="legacy-logout-button">Sign Out</button>
+
+  <p id="legacy-chat-status"></p>
+ </div>
+</div>
+
+<script>
+(() => {
+ const client = window.cardamomSupabase;
+
+ if (!client) return;
+
+ const loginScreen =
+  document.getElementById("legacy-login-screen");
+
+ const chatScreen =
+  document.getElementById("legacy-chat-screen");
+
+ const loginMessage =
+  document.getElementById("legacy-login-message");
+
+ function showLegacyScreen(session) {
+  loginScreen.style.display = session ? "none" : "block";
+  chatScreen.style.display = session ? "block" : "none";
+ }
+
+ document.getElementById("legacy-login-button").onclick =
+  async () => {
+
+   const email =
+    document.getElementById("legacy-login-email").value.trim();
+
+   const password =
+    document.getElementById("legacy-login-password").value;
+
+   loginMessage.textContent = "Signing in...";
+
+   const {data,error} =
+    await client.auth.signInWithPassword({email,password});
+
+   if (error) {
+    loginMessage.textContent = error.message;
+   } else {
+    showLegacyScreen(data.session);
+   }
+  };
+
+ document.getElementById("legacy-signup-button").onclick =
+  async () => {
+
+   const email =
+    document.getElementById("legacy-login-email").value.trim();
+
+   const password =
+    document.getElementById("legacy-login-password").value;
+
+   loginMessage.textContent = "Creating account...";
+
+   const {data,error} =
+    await client.auth.signUp({email,password});
+
+   if (error) {
+    loginMessage.textContent = error.message;
+   } else if (data.session) {
+    showLegacyScreen(data.session);
+   } else {
+    loginMessage.textContent =
+     "Check your email to confirm your account.";
+   }
+  };
+
+ document.getElementById("legacy-google-button").onclick =
+  async () => {
+
+   const {error} = await client.auth.signInWithOAuth({
+    provider:"google",
+    options:{
+     redirectTo:window.location.origin + window.location.pathname
+    }
+   });
+
+   if (error) loginMessage.textContent = error.message;
+  };
+
+ document.getElementById("legacy-logout-button").onclick =
+  async () => {
+   await client.auth.signOut();
+  };
+
+ document.getElementById("legacy-send-button").onclick =
+  async () => {
+
+   const input = document.getElementById("legacy-chat-input");
+   const output = document.getElementById("legacy-chat-output");
+   const status = document.getElementById("legacy-chat-status");
+   const prompt = input.value.trim();
+
+   if (!prompt) return;
+
+   const {data:sessionData,error:sessionError} =
+    await client.auth.getSession();
+
+   if (sessionError || !sessionData.session) {
+    status.textContent = "Please sign in again.";
+    showLegacyScreen(null);
+    return;
+   }
+
+   output.textContent += "\n\nYou: " + prompt;
+   input.value = "";
+   status.textContent = "Cardamom AI is thinking...";
+
+   const sendButton =
+    document.getElementById("legacy-send-button");
+
+   sendButton.disabled = true;
+
+   try {
+    const response = await fetch(
+     "https://aamjkatpvmolhapowbmk.supabase.co/functions/v1/cardamom-ai-engine",
+     {
+      method:"POST",
+      headers:{
+       "Content-Type":"application/json",
+       "apikey":"sb_publishable_8oEiOaAX4CgdVr9KuPbvag_8TKCxqdA",
+       "Authorization":"Bearer " + sessionData.session.access_token
+      },
+      body:JSON.stringify({prompt})
+     }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+     throw new Error(result.error || "AI request failed.");
+    }
+
+    output.textContent += "\n\nCardamom AI: " + result.result;
+    status.textContent = "Response received.";
+
+   } catch (error) {
+    status.textContent = "Error: " + error.message;
+
+   } finally {
+    sendButton.disabled = false;
+   }
+  };
+
+ client.auth.getSession().then(({data,error}) => {
+  if (error) {
+   loginMessage.textContent = error.message;
+   return;
+  }
+
+  showLegacyScreen(data.session);
+ });
+
+ client.auth.onAuthStateChange((_event,session) => {
+  showLegacyScreen(session);
+ });
+})();
+</script>
+
+<!-- SECONDARY CHAT IMPLEMENTATION
+     Its IDs are unique so it cannot conflict with the other chats. -->
+<div id="secondary-cardamom-chat"
+ style="display:none;background:#071711;color:white;padding:25px;min-height:100vh;font-family:Arial;">
+
+ <h1>Cardamom AI Chat</h1>
+
+ <div id="secondary-chat-output"
+  style="background:#153326;padding:15px;min-height:200px;white-space:pre-wrap;">
+  Hello! How can I help you?
+ </div>
+
+ <textarea id="secondary-chat-input"
+  placeholder="Ask Cardamom AI..."
+  style="width:100%;padding:12px;margin-top:15px;"></textarea>
+
+ <button onclick="sendCardamomMessage()">Send</button>
+
+ <button onclick="closeCardamomChat()">Back</button>
+
+ <p id="secondary-chat-status"></p>
+</div>
+
+<script>
+function openCardamomChat() {
+ const app = document.getElementById("secondary-cardamom-chat");
+
+ app.style.display = "block";
+ app.scrollIntoView({behavior:"smooth"});
+}
+
+function closeCardamomChat() {
+ document.getElementById("secondary-cardamom-chat").style.display = "none";
+}
+
+async function sendCardamomMessage() {
+ const input = document.getElementById("secondary-chat-input");
+ const output = document.getElementById("secondary-chat-output");
+ const status = document.getElementById("secondary-chat-status");
+
+ const prompt = input.value.trim();
+
+ if (!prompt) return;
+
+ const client = window.cardamomSupabase;
+
+ if (!client) {
+  status.textContent = "Login connection not loaded.";
+  return;
+ }
+
+ const {data,error} = await client.auth.getSession();
+
+ if (error || !data.session) {
+  status.textContent = "Please sign in first.";
+  return;
+ }
+
+ output.textContent += "\n\nYou: " + prompt;
+ input.value = "";
+ status.textContent = "Cardamom AI is thinking...";
+
+ try {
+  const response = await fetch(
+   "https://aamjkatpvmolhapowbmk.supabase.co/functions/v1/cardamom-ai-engine",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     "apikey":"sb_publishable_8oEiOaAX4CgdVr9KuPbvag_8TKCxqdA",
+     "Authorization":"Bearer " + data.session.access_token
+    },
+    body:JSON.stringify({prompt})
+   }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+   throw new Error(result.error || "AI request failed");
+  }
+
+  output.textContent += "\n\nCardamom AI: " + result.result;
+  status.textContent = "Response received.";
+
+ } catch (error) {
+  status.textContent = "Error: " + error.message;
+ }
+}
+</script>
+
+</body>
+</html>
